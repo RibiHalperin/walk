@@ -56,7 +56,7 @@ const one11=a=>a[Math.floor(Math.random()*a.length)];
  const f=World.placeNPCs;World.placeNPCs=function(){const r=f.call(this);AMB.forEach(q=>{const on=!q.after||this.npcs&&this.npcs.some(n=>n.id===q.after);q.xz=on&&ISLE.ok?ISLE.reach(...q.at):null;q.hide=!on});return r}}
 
 // ===== 6. the camera: trees between you and her become see-through; the shadow moves with her on every frame =====
-{const f=World.tickAll;World.tickAll=function(dt,t){const c=this.cam,l=this.lk,on=c&&l&&!this.room&&this.isle&&this.zoom<30;U.uCut.value=on?1:0;if(on){U.uCamP.value.set(...c);const k=this._tc?l:[this.p.x,0,this.p.z];U.uHero.value.set(k[0],0,k[2])}const r=f.call(this,dt,t);U.uCut.value=0;return r}}
+{const f=World.tickAll;World.tickAll=function(dt,t){const c=this.cam,l=this.lk,on=c&&l&&!this.room&&this.isle&&this.zoom<30;U.uCut.value=on?1:0;if(on){U.uCamP.value.set(...c);const k=this._tc?l:[this.p.x,0,this.p.z];U.uHero.value.set(k[0],this._tc?l[1]-1.05:this.p.y,k[2])}const r=f.call(this,dt,t);U.uCut.value=0;return r}}
 // talking to Bokeh: you look at him with her eyes, so she is not in the way
 {const f=World.drawBokeh;World.drawBokeh=function(P,c,vp,dt){const r=f.call(this,P,c,vp,dt);if(this.talkTo==='bokeh'&&modalOpen()&&this.hero&&!this.walkCam){this.hero.root.visible=false;if(this.blobs[0])this.blobs[0].visible=false}return r}}
 {const f=World.init;World.init=function(){const had=this.boot3,r=f.call(this);if(!had&&this.sun&&TOUCH){const s=this.sun.shadow,c=s.camera;c.left=c.bottom=-19;c.right=c.top=19;c.updateProjectionMatrix();s.mapSize.set(1024,1024)}return r}}
