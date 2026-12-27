@@ -3682,7 +3682,9 @@ diffuseColor.a=1.;
 gl_FragColor=vec4(outgoingLight2,diffuseColor.a);`)};
  m.customProgramCacheKey=()=>JSON.stringify([o.flat,!!o.map,o.vc,o.wind,o.transparent,o.cut,o.door,o.hole]);return m}
 const MAT={};
-function mats(){MAT.st=toonMat({flat:1,vc:1,door:1,hole:'.55'});MAT.leaf=toonMat({flat:1,vc:1});MAT.plant=toonMat({flat:1,vc:1,wind:'.012',hole:'.8'});MAT.small=toonMat({flat:1,vc:1,wind:'.05',hole:'.7'});MAT.inst=toonMat({flat:1,vc:1,hole:'.6'});MAT.treeW=toonMat({flat:1,vc:1,wind:'.012',cut:1,hole:'1.15'});MAT.treeS=toonMat({flat:1,vc:1,cut:1,hole:'1.15'});MAT.water=toonMat({flat:1,vc:1,transparent:true})}
+function mats(){MAT.st=toonMat({flat:1,vc:1});MAT.leaf=toonMat({flat:1,vc:1});MAT.plant=toonMat({flat:1,vc:1,wind:'.012'});MAT.small=toonMat({flat:1,vc:1,wind:'.05'});MAT.inst=toonMat({flat:1,vc:1});MAT.treeW=toonMat({flat:1,vc:1,wind:'.012'});MAT.treeS=toonMat({flat:1,vc:1});
+ // the same materials with a see-through hole, used only on the few things that stand in the way (a hole is expensive on a phone)
+ const H=MAT.H=new Map();H.set(MAT.st,toonMat({flat:1,vc:1,door:1,hole:'.55'}));H.set(MAT.plant,toonMat({flat:1,vc:1,wind:'.012',hole:'.8'}));H.set(MAT.inst,toonMat({flat:1,vc:1,hole:'.6'}));H.set(MAT.treeW,toonMat({flat:1,vc:1,wind:'.012',cut:1,hole:'1.15'}));H.set(MAT.treeS,toonMat({flat:1,vc:1,cut:1,hole:'1.15'}));MAT.water=toonMat({flat:1,vc:1,transparent:true})}
 // ---- unpack geometry
 function geoOf(B,off,c,bake){const nv=c.nv,g=new T.BufferGeometry();const src=new Uint8Array(B,off+c.v,nv*12);
  if(bake){const u=new Uint16Array(B,off+c.v,nv*6),p=new Float32Array(nv*3),col=new Uint8Array(nv*4);for(let i=0;i<nv;i++){for(let k=0;k<3;k++)p[i*3+k]=c.mn[k]+u[i*6+k]/65535*c.ex[k];for(let k=0;k<4;k++)col[i*4+k]=src[i*12+8+k]}
@@ -3780,7 +3782,7 @@ void main(){vec3 d=normalize(v);float h=clamp(d.y*1.5,0.,1.);vec3 k=mix(c,b,smoo
   const tgt=ml>.12?Math.min(1,ml)*sp:0;P.spd+=(tgt-P.spd)*Math.min(1,dt*8);if(ml>.12){mx/=ml;mz/=ml;let da=Math.atan2(mx,mz)-P.a;da=Math.atan2(Math.sin(da),Math.cos(da));P.a+=da*Math.min(1,dt*10);const st=P.spd*dt;if(this.walkPush>0)this.walkPush=Math.max(0,this.walkPush-st);
    let ok=0;for(const r of[0,.5,-.5,1,-1,1.4,-1.4]){const c=Math.cos(r),s=Math.sin(r),ux=mx*c-mz*s,uz=mx*s+mz*c,k=st*Math.cos(r*.8);if(free(P.x+ux*(k+.18),P.z+uz*(k+.18))||free(P.x+ux*k,P.z+uz*k)){P.x+=ux*k;P.z+=uz*k;ok=1;break}}if(!ok){this.walkPush=0;P.spd*=.6}}
   P.y+=(y(P.x,P.z)-P.y)*Math.min(1,dt*14)},
- frame(t){if(!this.on)return;this.raf=requestAnimationFrame(x=>this.frame(x));const rd=Math.min(.05,Math.max(.001,(t-this.last)/1000));this._dt=(this._dt||rd)+(rd-(this._dt||rd))*.25;this.tickAll(this._dt,t);this._fn=(this._fn||0)+1;this._fs=(this._fs||0)+rd;if(this._fn>=45){const av=this._fs/this._fn;this._fn=this._fs=0;const pr=this.R3.getPixelRatio();if(av>.03&&pr>1.1){this.R3.setPixelRatio(Math.max(1.1,pr*.85));this.resize()}}},
+ frame(t){if(!this.on)return;this.raf=requestAnimationFrame(x=>this.frame(x));const rd=Math.min(.05,Math.max(.001,(t-this.last)/1000));this._dt=(this._dt||rd)+(rd-(this._dt||rd))*.25;this.tickAll(this._dt,t);this._fn=(this._fn||0)+1;this._fs=(this._fs||0)+rd;if(this._fn>=1e9){const av=this._fs/this._fn;this._fn=this._fs=0;const pr=this.R3.getPixelRatio();if(av>.03&&pr>1.1){this.R3.setPixelRatio(Math.max(1.1,pr*.85));this.resize()}}},
  tickAll(dt,t){this.last=t;this.t+=dt;U.uT.value=this.t;if(!this.isle){if(this.sc&&ISLE.ready)0;return}
   const P=this.p,c3=this.cam3,k=this.keys;if(k.q)this.yaw+=dt*1.6;if(k.e)this.yaw-=dt*1.6;this.blobs.forEach(b=>b.visible=false);for(const n in Chars.src)Chars.src[n].root.visible=false;
   if(this.room){this.roomTick(dt);Guide.tick(this,dt);return}
