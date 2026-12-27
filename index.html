@@ -660,7 +660,7 @@ html,body{background:#2a2637}#doorArt img{height:56vh!important;border-radius:22
   <div class="walker" id="walker"></div><div class="buddy" id="buddyW"></div>
   <div class="wTop">
    <div class="wRow"><button class="ib" id="wBackW" aria-label="Back"></button><div class="stageCard"><span class="sw" id="wSw"></span><div><div class="sc-n" id="wStage"></div><div class="sc-t" id="wObj"></div></div></div><button class="demoC" id="wDemo">⚡ Demo</button></div>
-   <div class="hud"><div class="hp"><b id="hT">00:00</b><small>time</small></div><div class="hp"><b id="hD">0</b><small>meters</small></div><div class="hp"><b id="hS">0</b><small>steps</small></div><div class="hp gold"><b id="hC">0</b><small>sparkles</small></div></div>
+   <div class="hud"><div class="hp"><b id="hT">00:00</b><small>time</small></div><div class="hp"><b id="hD">0</b><small>meters</small></div><div class="hp"><b id="hS">0</b><small>steps</small></div><div class="hp gold"><b id="hC">0</b><small>coins</small></div></div>
   </div>
   <div class="bubble" id="bub"><div class="pf" id="bubF"></div><div><div class="bub-n" id="bubN"></div><p id="bubT"></p></div></div>
   <div class="pauseOv" id="pauseOv">Paused</div>
@@ -2279,22 +2279,22 @@ const WMap={data:null,route:null,
  // the overhead view in the game's own style: meadow, sandy path, bushes, stations. Not the real street map.
  drawToy(me,heading,stations,si,t,level){const zc=level>=3?level-3:null;if(zc!=null)level=zc>1.1?1:2;const x=this.x,R=this.route;if(!R||!this.W)return;const z=zc!=null?zc:level===1?1.6:.62;x.setTransform(this.dpr,0,0,this.dpr,0,0);
   let tgt=me||R.pts[0];if(zc!=null&&zc<.6&&this.bc&&!this.pan)tgt=this.bc;if(this.pan)tgt=[tgt[0]+this.pan[0],tgt[1]+this.pan[1]];this.cam[0]+=(tgt[0]-this.cam[0])*.1;this.cam[1]+=(tgt[1]-this.cam[1])*.1;const ox=this.W/2-this.cam[0]*z,oy=this.H*.55-this.cam[1]*z;const X=p=>p[0]*z+ox,Y=p=>p[1]*z+oy;
-  const g=x.createLinearGradient(0,0,0,this.H);g.addColorStop(0,'#bfe39a');g.addColorStop(1,'#93cd6c');x.fillStyle=g;x.fillRect(0,0,this.W,this.H);
+  const g=x.createLinearGradient(0,0,0,this.H);g.addColorStop(0,'#8c97a8');g.addColorStop(1,'#7f8f86');x.fillStyle=g;x.fillRect(0,0,this.W,this.H);
   if(!this.toyD){const RR=mulberry(9),b=R.pts.reduce((m,p)=>[Math.min(m[0],p[0]),Math.min(m[1],p[1]),Math.max(m[2],p[0]),Math.max(m[3],p[1])],[1e9,1e9,-1e9,-1e9]);this.toyD=[];
    for(let i=0;i<260;i++){const px=b[0]-160+RR()*(b[2]-b[0]+320),py=b[1]-160+RR()*(b[3]-b[1]+320);let near=1e9;for(let j=0;j<R.pts.length;j+=2)near=Math.min(near,Math.hypot(R.pts[j][0]-px,R.pts[j][1]-py));if(near<11)continue;this.toyD.push([px,py,RR()<.25?'f':RR()<.5?'b':'t',4+RR()*6,RR()])}}
   this.toyD.forEach(([a,b,k,r,c])=>{const sx=X([a,b]),sy=Y([a,b]),rr=r*z*(level===1?1:1.6);if(sx<-30||sy<-30||sx>this.W+30||sy>this.H+30)return;
-   if(k==='f'){x.fillStyle=['#fff3b0','#ffc1d6','#ffffff'][Math.floor(c*3)];x.beginPath();x.arc(sx,sy,Math.max(1.6,rr*.3),0,7);x.fill();return}
-   x.fillStyle='rgba(40,70,30,.22)';x.beginPath();x.ellipse(sx+2,sy+3,rr,rr*.7,0,0,7);x.fill();x.fillStyle=k==='t'?'#5f9e4f':'#79b85a';x.beginPath();x.arc(sx,sy,rr,0,7);x.fill();x.fillStyle=k==='t'?'#86c167':'#9ad27a';x.beginPath();x.arc(sx-rr*.3,sy-rr*.3,rr*.55,0,7);x.fill()});
+   if(k==='f'){x.fillStyle=['#f3cf86','#c9bfee','#fdf7ec'][Math.floor(c*3)];x.beginPath();x.arc(sx,sy,Math.max(1.6,rr*.3),0,7);x.fill();return}
+   x.fillStyle='rgba(42,38,55,.22)';x.beginPath();x.ellipse(sx+2,sy+3,rr,rr*.7,0,0,7);x.fill();x.fillStyle=k==='t'?'#3f5f62':'#66806f';x.beginPath();x.arc(sx,sy,rr,0,7);x.fill();x.fillStyle=k==='t'?'#56797a':'#7f9a83';x.beginPath();x.arc(sx-rr*.3,sy-rr*.3,rr*.55,0,7);x.fill()});
   x.lineCap='round';x.lineJoin='round';const path=()=>{x.beginPath();R.pts.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)))};
-  path();x.strokeStyle='#c9a86c';x.lineWidth=Math.max(9,15*z);x.stroke();path();x.strokeStyle='#efdcab';x.lineWidth=Math.max(6,11*z);x.stroke();
-  if(me){let L=0,best=0,bd=1e9;R.pts.forEach((p,i)=>{const d=Math.hypot(p[0]-me[0],p[1]-me[1]);if(d<bd){bd=d;best=i}});x.beginPath();for(let i=0;i<=best;i++){const p=R.pts[i];i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p))}x.strokeStyle='rgba(232,163,60,.85)';x.lineWidth=Math.max(3,4*z);x.setLineDash([2,10]);x.lineDashOffset=-t*20;x.stroke();x.setLineDash([])}
-  {const s=R.pts[0],sx=X(s),sy=Y(s);x.fillStyle='#fffaf0';x.strokeStyle='#4f8f45';x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(sx-20,sy-12,40,24,8):x.rect(sx-20,sy-12,40,24);x.fill();x.stroke();x.fillStyle='#4f8f45';x.font='bold 10px Rubik';x.textAlign='center';x.textBaseline='middle';x.fillText('START',sx,sy+1)}
+  path();x.strokeStyle='#6a6480';x.lineWidth=Math.max(9,15*z);x.stroke();path();x.strokeStyle='#e2d3bd';x.lineWidth=Math.max(6,11*z);x.stroke();
+  if(me){let L=0,best=0,bd=1e9;R.pts.forEach((p,i)=>{const d=Math.hypot(p[0]-me[0],p[1]-me[1]);if(d<bd){bd=d;best=i}});x.beginPath();for(let i=0;i<=best;i++){const p=R.pts[i];i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p))}x.strokeStyle='#e1a238';x.lineWidth=Math.max(3,4*z);x.setLineDash([2,10]);x.lineDashOffset=-t*20;x.stroke();x.setLineDash([])}
+  {const s=R.pts[0],sx=X(s),sy=Y(s);x.fillStyle='#fdf7ec';x.strokeStyle='#38315d';x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(sx-20,sy-12,40,24,8):x.rect(sx-20,sy-12,40,24);x.fill();x.stroke();x.fillStyle='#38315d';x.font='800 11px Baloo 2';x.textAlign='center';x.textBaseline='middle';x.fillText('START',sx,sy+1)}
   (stations||[]).forEach((s,i)=>{if(!s.p)return;const sx=X(s.p),sy=Y(s.p);const done=i<si,cur=i===si;const r=cur?14+Math.sin(t*4)*2.5:11;
    if(cur){const gg=x.createRadialGradient(sx,sy,0,sx,sy,44);gg.addColorStop(0,'rgba(255,240,170,.85)');gg.addColorStop(1,'rgba(255,240,170,0)');x.fillStyle=gg;x.fillRect(sx-44,sy-44,88,88)}
-   x.fillStyle=done?'#8fd068':'#fffaf0';x.strokeStyle=done?'#4f8f45':'#e8a33c';x.lineWidth=3;x.beginPath();x.arc(sx,sy,r,0,7);x.fill();x.stroke();x.fillStyle=done?'#fff':'#a86f12';x.font='bold 13px Fredoka,Rubik,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(done?'✓':s.icon||'?',sx,sy+1)});
+   x.fillStyle=done?'#9486d8':'#fdf7ec';x.strokeStyle=done?'#38315d':'#e1a238';x.lineWidth=3;x.beginPath();x.arc(sx,sy,r,0,7);x.fill();x.stroke();x.fillStyle=done?'#fff':'#2a2637';x.font='800 13px Baloo 2,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(done?'✓':s.icon||'?',sx,sy+1)});
   if(me){const px=X(me),py=Y(me);if(heading!=null){x.save();x.translate(px,py);x.rotate(heading*Math.PI/180);const gg=x.createLinearGradient(0,0,0,-60);gg.addColorStop(0,'rgba(255,230,140,.6)');gg.addColorStop(1,'rgba(255,230,140,0)');x.fillStyle=gg;x.beginPath();x.moveTo(0,0);x.lineTo(-24,-60);x.lineTo(24,-60);x.closePath();x.fill();x.restore()}
-   x.fillStyle='rgba(40,60,30,.25)';x.beginPath();x.ellipse(px,py+11,14,6,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(px,py,13,0,7);x.fill();const c=avCol(S.av||avDefault());x.fillStyle=c.coat;x.beginPath();x.arc(px,py,10,0,7);x.fill();x.fillStyle=c.skin;x.beginPath();x.arc(px,py-2,5.5,0,7);x.fill();x.fillStyle=c.hair;x.beginPath();x.arc(px,py-4,5.5,Math.PI,0);x.fill()}
-  const vg=x.createRadialGradient(this.W/2,this.H/2,this.H*.35,this.W/2,this.H/2,this.H*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(30,50,20,.22)');x.fillStyle=vg;x.fillRect(0,0,this.W,this.H)},
+   x.fillStyle='rgba(42,38,55,.3)';x.beginPath();x.ellipse(px,py+11,14,6,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(px,py,13,0,7);x.fill();const c=avCol(S.av||avDefault());x.fillStyle='#8b7ad6';x.beginPath();x.arc(px,py,10,0,7);x.fill();x.fillStyle='#b9805f';x.beginPath();x.arc(px,py-2,5.5,0,7);x.fill();x.fillStyle='#1f1b2b';x.beginPath();x.arc(px,py-4,5.5,Math.PI,0);x.fill()}
+  const vg=x.createRadialGradient(this.W/2,this.H/2,this.H*.35,this.W/2,this.H/2,this.H*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(42,38,55,.5)');x.fillStyle=vg;x.fillRect(0,0,this.W,this.H)},
  nearPOI(me,r=38){if(!this.data||!me)return null;return this.data.pois.find(p=>!p.used&&Math.hypot(p.p[0]-me[0],p.p[1]-me[1])<r)}
 };
 // compass heading
@@ -2446,7 +2446,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 // ===================== STATE =====================
-const KEY='mylittlelens_v6';
+const KEY='walk_v11';
 function fresh(){return{name:'',av:null,onb:0,coins:20,film:5,lens:{hidden:0,echo:0,night:0},ch:0,wi:0,done:{},clues:[],mementos:[],unlocks:{},districts:{},repairs:{},sideDone:{},house:{},own:{},wear:{},hist:[],album:[],rumour:{},board:{day:'',done:{}},end:0,finSeen:0,totalSteps:0,talks:0,
  set:{stride:.7,sens:1,sound:1,voice:1,voiceFiles:0,music:1,demo:0,walkmove:0}}}
 let S=fresh();
@@ -2465,7 +2465,7 @@ const fmtT=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s
 const fmtD=m=>m>=1000?(m/1000).toFixed(2)+' km':Math.round(m)+' m';
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 const coinTxt=n=>`${n} ${sparkle()}`;
-function spend(n,what){if(S.coins<n){snd('no');toast(`You need ${n-S.coins} more sparkles${what?' for '+what:''}. Go for a walk!`);return false}S.coins-=n;save();snd('coin');refreshHUD();return true}
+function spend(n,what){if(S.coins<n){snd('no');toast(`You need ${n-S.coins} more coins${what?' for '+what:''}. Go for a walk!`);return false}S.coins-=n;save();snd('coin');refreshHUD();return true}
 function earn(n){S.coins+=n;save();refreshHUD()}
 function refreshHUD(){const c=$('#wCoins');if(c)c.innerHTML=`${sparkle()} ${S.coins}`;const f=$('#wFilm');if(f)f.innerHTML=`🎞️ ${S.film}`}
 
@@ -2540,7 +2540,7 @@ R.sIntro=()=>{const el=$('#sIntro');
   <div class="introBody"><p class="sub">A cozy mystery you solve by walking.<br>Every real step takes you deeper into the story.</p><button class="btn" id="iGo">Start</button></div>`;
   $('#iGo').onclick=()=>{snd('tap');introStep=1;R.sIntro()}}
  else{el.innerHTML=`<div class="art" style="height:34%">${introScene()}<div class="fadeB"></div></div>
-  <div class="introBody" style="margin-top:auto"><div class="letter"><div class="stamp">Lumen<br>Falls</div><p>${esc(LETTER1)}</p></div><div class="row"><button class="btn ghost sm" id="iRead">${ic('sound')} Read it to me</button><button class="btn sm" id="iGo">Go to Lumen Falls</button></div></div>`;
+  <div class="introBody" style="margin-top:auto"><div class="letter"><div class="stamp">Lumen<br>Falls</div><p>${esc(LETTER1)}</p></div><div class="row"><button class="btn ghost sm" id="iRead">${ic('sound')} Read it to me</button><button class="btn sm" id="iGo">Go to town</button></div></div>`;
   $('#iRead').onclick=()=>speak('grandma',LETTER1);$('#iGo').onclick=()=>{snd('magic');go('sName')}}};
 
 // ---- 2. Bokeh asks your name ----
@@ -2586,7 +2586,7 @@ R.sArrive=()=>{const [who,txt]=ARRIVE[arriveStep];$('#sArrive').innerHTML=`<div 
 // ---- hello (returning) ----
 R.sHello=()=>{const line=S.end?'The square is glowing because of you. Want to go for a walk, just for fun?':`You're back. Stage ${S.ch+1}: ${CHAPTERS[S.ch].title}. ${stageHint()||'Ready?'}`;
  $('#sHello').innerHTML=`<div class="art">${helloScene()}<div class="fadeB"></div></div><div class="helloGirl">${girlFront(wear())}</div><div class="helloBk" id="hBk">${bokehSVG()}</div>
- <div class="helloBody hello"><h1>Hey ${esc(nm())}, welcome back!</h1>${bubbleHTML('bokeh',line)}<button class="btn" id="hGo">Into Lumen Falls</button></div>`;
+ <div class="helloBody hello"><h1>Hey ${esc(nm())}, welcome back!</h1>${bubbleHTML('bokeh',line)}<button class="btn" id="hGo">Into town</button></div>`;
  put3D($('#sHello .helloGirl'),'hello',true,null,girlFront(wear()));fairyInto($('#hBk'),'hbk');
  $('#hGo').onclick=()=>{snd('tap');go('sWorld')}};
 
@@ -2947,7 +2947,7 @@ function checkStage(){if(S.end||curScr!=='sWorld'||modalOpen())return;const i=st
 function stageHint(){const i=stageInfo();if(!i)return'';const bits=[];if(!i.walks)bits.push(`the story walk "${i.c.walks[S.wi].title}"`);if(i.min<i.need)bits.push(`${i.need-i.min} more walking minutes`);if(i.left.length)bits.push(i.left.map(q=>q.text.toLowerCase()).join(', '));return bits.length?'Still to do: '+bits.join(' · '):''}
 // ---------- HUD ----------
 function refreshHUD(){energyTick();const c=$('#wCoins');if(c)c.innerHTML=`${sparkle()} ${S.coins}`;const f=$('#wFilm');if(f)f.innerHTML=`⚡ ${Math.round(S.en)}`;
- const st=$('#wStg');if(st){const i=stageInfo();if(S.end){st.innerHTML=`<b>Lumen Falls glows again ✨</b>`}else if(i){const p=i.need?i.min/i.need:1;const qn=curQuests().filter(qDone).length,qt=curQuests().length;st.innerHTML=`<div class="stT"><b>Stage ${S.ch+1} · ${i.c.title}</b><span>Lv ${level()}</span></div><div class="stBar"><i style="width:${Math.round(p*100)}%"></i></div><small>${i.need?`🚶 ${i.min}/${i.need} min`:'🏃 The race'} · 📜 ${qn}/${qt} · ${i.walks?'✓ story walk':'▶ story walk'}</small>`}}}
+ const st=$('#wStg');if(st){const i=stageInfo();if(S.end){st.innerHTML=`<b>The town glows again</b>`}else if(i){const p=i.need?i.min/i.need:1;const qn=curQuests().filter(qDone).length,qt=curQuests().length;st.innerHTML=`<div class="stT"><b>Stage ${S.ch+1} · ${i.c.title}</b><span>Lv ${level()}</span></div><div class="stBar"><i style="width:${Math.round(p*100)}%"></i></div><small>${i.need?`🚶 ${i.min}/${i.need} min`:'🏃 The race'} · 📜 ${qn}/${qt} · ${i.walks?'✓ story walk':'▶ story walk'}</small>`}}}
 setInterval(()=>{if(curScr==='sWorld')refreshHUD()},30000);
 // ---------- talking ----------
 const QUEST_LINES={
@@ -3054,7 +3054,7 @@ function playEnding(){let i=0;const step=()=>{const[who,t]=ENDING[i];const last=
 function toBeContinued(){S.finSeen=1;save();modal(`<div class="panel pop tbc"><div class="tbcStone">${shardSVG(true)}</div><p class="tbcT">That night, in the empty square, the Lumen Stone began to shake.<br><br>A gloved hand reached out of the dark…</p><h2>To be continued</h2><button class="btn" id="tbOk">Back to Lumen Falls</button></div>`,true);snd('magic');$('#tbOk').onclick=()=>{closeModal();go('sWorld')}}
 // ---------- the Book ----------
 R.sJournal=(tab='story')=>{const T=[['story','Story','list'],['shards','Shards','star'],['people','People','user'],['clues','Clues','pin']];let body='';const c=CHAPTERS[S.ch];
- if(tab==='story'){const i=stageInfo();body=`${S.end?'<div class="note">The stone is home. Lumen Falls is in colour again.</div>':`<div class="jStage"><div class="kicker">Stage ${S.ch+1} of 10</div><h2>${c.title}</h2><p>${c.rumour}</p>${i&&i.need?`<div class="stBar big"><i style="width:${Math.round(i.min/i.need*100)}%"></i></div><small>🚶 ${i.min}/${i.need} walking minutes · every walk counts, free walks too</small>`:''}
+ if(tab==='story'){const i=stageInfo();body=`${S.end?'<div class="note">The stone is home. The town is in colour again.</div>':`<div class="jStage"><div class="kicker">Stage ${S.ch+1} of 10</div><h2>${c.title}</h2><p>${c.rumour}</p>${i&&i.need?`<div class="stBar big"><i style="width:${Math.round(i.min/i.need*100)}%"></i></div><small>🚶 ${i.min}/${i.need} walking minutes · every walk counts, free walks too</small>`:''}
   <div class="kicker" style="margin-top:12px">Story quests</div>${[...curQuests().map(q=>[qDone(q),q.text]),[i&&i.walks,`Story walk: ${c.walks[0].title}`]].map(([d,t])=>`<div class="qRow${d?' done':''}"><span>${d?'✓':'○'}</span>${t}</div>`).join('')}</div>`}
   <div class="kicker" style="margin:14px 0 8px">Stages</div>${CHAPTERS.map((ch,k)=>{const st=S.end||k<S.ch?'done':k===S.ch?'now':'lock';return `<div class="jc ${st}"><div class="jn">${k+1}</div><div style="flex:1"><b>${st==='lock'?'???':ch.title}</b>${st==='done'&&ch.clear&&ch.clear.title?`<small class="cl">${ch.clear.title}</small>`:''}</div></div>`}).join('')}`}
  if(tab==='shards')body=`<p class="sub">Five shards of the Lumen Stone, swallowed by objects in 1956.</p><div class="shardList">${SHARDS.map(s=>{const has=S.shards.includes(s.id);return `<div class="acc"><span class="sh">${shardSVG(has)}</span><div style="flex:1"><b>${has?s.name:'Shard '+s.id+' · ???'}</b><small style="display:block;color:var(--ink2)">${has?s.where:'Not found yet'}</small></div></div>`}).join('')}</div>`;
@@ -3097,7 +3097,7 @@ function convo(lines,cb){let i=0;const step=()=>{const[who,t,reps]=lines[i];cons
 const _talkBase=talk;
 talk=function(id){const q=curQuests().find(q=>q.t==='talk'&&q.npc===id&&!S.q[q.id]);
  if(q&&CONVOS[q.id]){S.talks++;const day=new Date().toISOString().slice(0,10);if(S.frDay[id]!==day){S.frDay[id]=day;addFr(id,2)}
-  return convo(CONVOS[q.id],()=>{completeQuest(q.id);addFr(id,2);if(q.id==='rosie1'){S.en=Math.min(enMax()+20,S.en+20);save();refreshHUD();setTimeout(()=>toast('☕ Hot cocoa from Rosie · +20 energy',3000),1800)}Guide.kick()})}
+  return convo(CONVOS[q.id],()=>{completeQuest(q.id);addFr(id,2);if(q.id==='rosie1'){S.en=Math.min(enMax()+20,S.en+20);save();refreshHUD();0}Guide.kick()})}
  return _talkBase(id)};
 
 // ---------- what should the player do next ----------
@@ -3250,7 +3250,7 @@ ROOMS.home.props=[{k:'rug',x:0,z:.6,c:'#b5584a'},{k:'wardrobe',x:0,z:-4.0,r:1.1,
 {const lr=World.leaveRoom;World.leaveRoom=function(){if(S.room==='home'&&!S.q.box&&S.ch===0){const P=this.rp;if(P)P.z=Math.min(P.z,2.4);
   if(!S.seen.bk_meet){S.seen.bk_meet=1;save();convo(CONVOS.bk_meet,bkMeetDone)}else worldBubble('bokeh',"Not yet. The box first. Nora would want you to read it before you meet anyone.");return}return lr.apply(this,arguments)}}
 // home fills your energy
-{const er=World.enterRoom;World.enterRoom=function(id,at){const r=er.apply(this,arguments);if(id==='home'&&S.seen.bk_meet){energyTick();if(S.en<enMax()){S.en=enMax();save();refreshHUD();setTimeout(()=>toast('🏠 Home. Energy back to full ⚡',2600),700)}}return r}}
+{const er=World.enterRoom;World.enterRoom=function(id,at){const r=er.apply(this,arguments);if(id==='home'&&S.seen.bk_meet){}return r}}
 const _itemLabel=itemLabel;itemLabel=function(p){if(p.id==='wardrobe')return'Wardrobe';if(p.id==='box'&&S.q.box)return"Grandma's box";if(p.id==='chair')return'Rest on the sofa';return _itemLabel(p)};
 {const ri=roomItem;roomItem=function(room,id){
  if(id==='wardrobe'){snd('tap');openWardrobe();return}
@@ -3328,7 +3328,7 @@ R.sInv=(tab='quests',sub)=>{let body='';const T=[['quests','△','Quests'],['fol
  const m=$('#sInv');$('#iBack').onclick=()=>{snd('tap');if(sub)R.sInv('folder');else go('sWorld')};$$('.tab',m).forEach(b=>b.onclick=()=>{snd('tap');R.sInv(b.dataset.t)});
  invWire(tab,sub,m)};
 function invQuests(){const reqs=todayReqs();let s='';
- if(S.end)s+=`<div class="iCard"><div class="kick">Story</div><h2>Lumen Falls glows again</h2><p class="lead">To be continued...</p></div>`;
+ if(S.end)s+=`<div class="iCard"><div class="kick">Story</div><h2>The town glows again</h2><p class="lead">To be continued...</p></div>`;
  else{const i=stageInfo(),c=i.c,w=curWalk();const lead=(c.rumour||'').split(/(?<=[.!?])\s/)[0];
   s+=`<div class="iCard"><div class="kick">Story · stage ${S.ch+1} of 10</div><h2>${c.title}</h2><p class="lead">${lead}</p><div class="stBar big"><i style="width:${Math.round(stageProg()*100)}%"></i></div>
   <div class="checks">${curQuests().map(q=>`<div class="ck${qDone(q)?' done':''}"><span>${qDone(q)?'✓':''}</span>${q.text}</div>`).join('')}<div class="ck${i.walks?' done':''}"><span>${i.walks?'✓':''}</span>Story walk${w?': '+w.title:''}</div>${i.need?`<div class="ck${i.min>=i.need?' done':''}"><span>${i.min>=i.need?'✓':''}</span>Walk ${i.need} minutes in total <em>${i.min}/${i.need}</em></div>`:''}</div>
@@ -3349,7 +3349,7 @@ function folderSub(k){
  if(k==='items'){const L=folderItems();return L.length?`<div class="iGrid">${L.map((it,i)=>`<button class="iTile" data-it="${i}"><span class="ia">${it.art}</span><b>${it.n}</b></button>`).join('')}</div>`:`<div class="empty">Nothing yet. Things you find on walks land here.</div>`}
  if(k==='crystals')return `<p class="sub">Five shards of the Lumen Stone.</p>${SHARDS.map(s=>{const has=S.shards.includes(s.id);return `<div class="lrow"><span class="sh">${shardSVG(has)}</span><span class="lt"><b>${has?s.name:'Shard '+s.id}</b><small>${has?s.where:'Not found yet'}</small></span></div>`}).join('')}`;
  if(k==='rewards')return ACH.map(a=>{const got=S.ach&&S.ach[a.id],ok=a.ok();return `<div class="lrow${got?' done':''}"><span class="fe2">${got||ok?'🏅':'🔒'}</span><span class="lt"><b>${a.t}</b><small>${a.d}</small></span>${got?'<span class="tag ok">✓</span>':ok?`<button class="btn sm green" data-ach="${a.id}">+${a.r}</button>`:`<span class="tag">+${a.r}</span>`}</div>`}).join('');
- if(k==='people'){const ids=Object.keys(NPCS).filter(id=>id!=='bokeh'&&id!=='grandma'&&personMet(id));return `<button class="lrow" data-p="bokeh"><span class="pf">${npcSVG('bokeh')}</span><span class="lt"><b>Bokeh</b><small>♥ always (he would deny it)</small></span><span class="go">›</span></button>${ids.map(id=>`<button class="lrow" data-p="${id}"><span class="pf">${npcSVG(id)}</span><span class="lt"><b>${NPCS[id].name}</b>${heartsHTML(id)}</span><span class="go">›</span></button>`).join('')}${ids.length<10?`<p class="sub" style="text-align:center;margin-top:10px">${10-ids.length} more people to meet in Lumen Falls.</p>`:''}`}
+ if(k==='people'){const ids=Object.keys(NPCS).filter(id=>id!=='bokeh'&&id!=='grandma'&&personMet(id));return `<button class="lrow" data-p="bokeh"><span class="pf">${npcSVG('bokeh')}</span><span class="lt"><b>Bokeh</b><small>♥ always (he would deny it)</small></span><span class="go">›</span></button>${ids.map(id=>`<button class="lrow" data-p="${id}"><span class="pf">${npcSVG(id)}</span><span class="lt"><b>${NPCS[id].name}</b>${heartsHTML(id)}</span><span class="go">›</span></button>`).join('')}${ids.length<10?`<p class="sub" style="text-align:center;margin-top:10px">${10-ids.length} more people to meet in town.</p>`:''}`}
  return''}
 function invWalking(){const H=S.hist,n=H.length,km=totM()/1000,mins=H.reduce((a,h)=>a+(h.t||0),0)/60,today=new Date().toDateString(),tSteps=H.filter(h=>new Date(h.d).toDateString()===today).reduce((a,h)=>a+h.steps,0),best=H.reduce((a,h)=>Math.max(a,h.m||0),0);
  const goals=[['First walk',n>=1],['5 walks',n>=5],['10,000 steps',S.totalSteps>=10000],['10 km',km>=10],['A 30-minute walk',H.some(h=>h.t>=1800)],['50,000 steps',S.totalSteps>=50000]];
@@ -3365,7 +3365,7 @@ function invSettings(){const s=S.set,tog=(id,on)=>`<button class="tog${on?' on':
  <div class="setRow"><span>Step length</span>${seg('stride',[[.6,'Short'],[.7,'Normal'],[.8,'Long']])}</div><div class="setRow"><span>Walk to move in town<br><small>Your real steps move you</small></span>${tog('tW',s.walkmove)}</div>
  <div class="row"><button class="btn ghost sm" id="stPerm">Permissions</button><button class="btn ghost sm" id="stReset" style="color:#a3443a">Start over</button></div>
  <div class="kick cheat">Cheats · for the prototype</div><div class="setRow"><span>Demo mode<br><small>Walks are simulated, no GPS</small></span>${tog('tD',s.demo)}</div>
- <div class="cheats"><button class="btn ghost sm" data-c="coins">+200 ✦</button><button class="btn ghost sm" data-c="en">Full energy</button><button class="btn ghost sm" data-c="min">+30 walk min</button><button class="btn ghost sm" data-c="quests">Finish stage tasks</button><button class="btn ghost sm" data-c="walk">Skip story walk</button><button class="btn ghost sm" data-c="next">Next stage</button></div>`}
+ <div class="cheats"><button class="btn ghost sm" data-c="coins">+200 ✦</button><button class="btn ghost sm" data-c="all">Open everything</button><button class="btn ghost sm" data-c="min">+30 walk min</button><button class="btn ghost sm" data-c="quests">Finish stage tasks</button><button class="btn ghost sm" data-c="walk">Skip story walk</button><button class="btn ghost sm" data-c="next">Next stage</button></div>`}
 function invWire(tab,sub,m){
  const qs=$('#qStory',m);if(qs)qs.onclick=()=>{snd('tap');openWalkCard()};const qm=$('#qMap',m);if(qm)qm.onclick=()=>{snd('tap');go('sMap')};
  $$('[data-req]',m).forEach(b=>b.onclick=()=>{if(S.board.done[b.dataset.req])return;snd('tap');openReqSetup(BOARD_REQUESTS.find(x=>x.id===b.dataset.req))});
@@ -3374,7 +3374,7 @@ function invWire(tab,sub,m){
  const fr2=$('#fRead',m);if(fr2)fr2.onclick=()=>speak('grandma',LETTER1);const fd=$('#fDiary',m);if(fd)fd.onclick=()=>playDiary(()=>go('sInv','folder','diary'));
  $$('.ph',m).forEach(b=>b.onclick=()=>{const a=S.album[+b.dataset.k];modal(`<div class="panel pop"><div class="polaroid"><img src="${a.src}"><p>${a.label||new Date(a.d).toLocaleDateString('en-GB')}</p></div><div class="row"><button class="btn ghost sm" id="phDel">Delete</button><button class="btn sm" id="phOk">Close</button></div></div>`,true);$('#phOk').onclick=closeModal;$('#phDel').onclick=()=>{S.album.splice(+b.dataset.k,1);save();closeModal();R.sInv('folder','photos')}});
  $$('[data-it]',m).forEach(b=>b.onclick=()=>{const it=folderItems()[+b.dataset.it];modal(`<div class="reveal calm"><div class="rvArt">${it.art}</div><h2>${it.n}</h2><p>${it.d||''}</p><div class="rvBtns"><button class="btn" id="rvOk">Close</button></div></div>`,true);$('#rvOk').onclick=closeModal});
- $$('[data-ach]',m).forEach(b=>b.onclick=()=>{const a=ACH.find(x=>x.id===b.dataset.ach);S.ach[a.id]=1;S.coins+=a.r;save();refreshHUD();rewardReveal({art:'<div style="font-size:90px">🏅</div>',kick:'Reward',title:a.t,text:`+${a.r} sparkles`},()=>R.sInv('folder','rewards'))});
+ $$('[data-ach]',m).forEach(b=>b.onclick=()=>{const a=ACH.find(x=>x.id===b.dataset.ach);S.ach[a.id]=1;S.coins+=a.r;save();refreshHUD();rewardReveal({art:'<div style="font-size:90px">🏅</div>',kick:'Reward',title:a.t,text:`+${a.r} coins`},()=>R.sInv('folder','rewards'))});
  $$('[data-p]',m).forEach(b=>b.onclick=()=>{const id=b.dataset.p;snd('tap');modal(`<div class="panel person"><div class="pf big">${npcSVG(id)}</div><h2>${NPCS[id].name}</h2>${id==='bokeh'?'':heartsHTML(id)}<p>${id==='bokeh'?"Grandma Nora's cat. Lazy, sarcastic, secretly loving. Walks with you everywhere, and complains about it.":BIO[id]||''}</p>${id!=='bokeh'?`<small class="sub">Talk every day and bring gifts to fill the hearts.</small>`:''}<button class="btn" id="pOk">Close</button></div>`,true);$('#pOk').onclick=closeModal});
  if(tab!=='settings')return;const s=S.set;
  $$('.seg button[data-k]',m).forEach(b=>b.onclick=()=>{s[b.dataset.k]=+b.dataset.v;save();$$(`.seg button[data-k="${b.dataset.k}"]`,m).forEach(x=>x.classList.toggle('on',x===b));snd('tap')});
@@ -3382,7 +3382,7 @@ function invWire(tab,sub,m){
  vInfo();$$('#vEng button',m).forEach(b=>b.onclick=()=>{s.vEngine=b.dataset.e;save();$$('#vEng button',m).forEach(x=>x.classList.toggle('on',x===b));snd('tap');if(s.vEngine==='kokoro')Voice.startKokoro();Voice.cache.clear();vInfo()});
  $('#stName',m).onchange=e=>{const v=e.target.value.trim();if(v){S.name=v;save();toast('Name saved')}};$('#stPerm',m).onclick=()=>go('sPerm',true);
  $('#stReset',m).onclick=()=>{modal(`<div class="panel" style="text-align:center"><h2>Start over?</h2><p>All progress and photos will be deleted.</p><div class="row"><button class="btn ghost sm" id="rN">No</button><button class="btn sm" id="rY">Yes</button></div></div>`,true);$('#rN').onclick=closeModal;$('#rY').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
- $$('[data-c]',m).forEach(b=>b.onclick=()=>{const c=b.dataset.c;snd('coin');if(c==='coins')S.coins+=200;if(c==='en')S.en=enMax();if(c==='min')S.stMin=(S.stMin||0)+30;if(c==='quests'){curQuests().forEach(q=>{S.q[q.id]=1});S.seen.bk_meet=1}if(c==='walk'&&!S.end){const cc=CHAPTERS[S.ch];S.wi=cc.walks.length}if(c==='next'&&!S.end){curQuests().forEach(q=>{S.q[q.id]=1});S.wi=CHAPTERS[S.ch].walks.length;S.stMin=STAGE_MIN[S.ch]||0;save();go('sWorld');setTimeout(checkStage,900);return}save();refreshHUD();toast('Done ✓')})}
+ $$('[data-c]',m).forEach(b=>b.onclick=()=>{const c=b.dataset.c;snd('coin');if(c==='coins')S.coins+=200;if(c==='all'){openAll();return}if(c==='min')S.stMin=(S.stMin||0)+30;if(c==='quests'){curQuests().forEach(q=>{S.q[q.id]=1});S.seen.bk_meet=1}if(c==='walk'&&!S.end){const cc=CHAPTERS[S.ch];S.wi=cc.walks.length}if(c==='next'&&!S.end){curQuests().forEach(q=>{S.q[q.id]=1});S.wi=CHAPTERS[S.ch].walks.length;S.stMin=STAGE_MIN[S.ch]||0;save();go('sWorld');setTimeout(checkStage,900);return}save();refreshHUD();toast('Done ✓')})}
 // old entry points all lead to the new inventory
 R.sQuests=(t)=>R.sInv(t==='walks'?'walking':t==='ach'?'folder':'quests',t==='ach'?'rewards':undefined);R.sJournal=()=>R.sInv('folder');openSettings=()=>go('sInv','settings');
 {const sm=R.sMap;R.sMap=()=>{sm();const b=$('#mBack');if(b)b.onclick=()=>{snd('tap');go('sInv','quests')}}}
@@ -3503,7 +3503,7 @@ function reqAvail(r){S.asked=S.asked||{};return REQ_WHO[r.id]==='bokeh'?!!S.q.bo
 
 // ---------- inventory tidy-up ----------
 invQuests=function(){const reqs=todayReqs().filter(reqAvail);let s='';
- if(S.end)s+=`<div class="iCard"><div class="kick">Story</div><h2>Lumen Falls glows again</h2><p class="lead">To be continued...</p></div>`;
+ if(S.end)s+=`<div class="iCard"><div class="kick">Story</div><h2>The town glows again</h2><p class="lead">To be continued...</p></div>`;
  else{const i=stageInfo(),c=i.c,w=curWalk();const lead=(c.rumour||'').split(/(?<=[.!?])\s/)[0];
   s+=`<div class="iCard"><div class="kick">Story · stage ${S.ch+1}</div><h2>${c.title}</h2><p class="lead">${lead}</p><div class="stBar big"><i style="width:${Math.round(stageProg()*100)}%"></i></div>
   <div class="checks">${curQuests().map(q=>`<div class="ck${qDone(q)?' done':''}"><span>${qDone(q)?'✓':''}</span>${q.text}</div>`).join('')}<div class="ck${i.walks?' done':''}"><span>${i.walks?'✓':''}</span>Story walk${w?': '+w.title:''}</div>${i.need?`<div class="ck${i.min>=i.need?' done':''}"><span>${i.min>=i.need?'✓':''}</span>Walk ${i.need} minutes in total <em>${i.min}/${i.need}</em></div>`:''}</div>
@@ -3513,14 +3513,14 @@ invQuests=function(){const reqs=todayReqs().filter(reqAvail);let s='';
  if(reps.length)s+=`<div class="kick">Make the town better</div>${reps.map(([k,r])=>{const done=S.repairs[k],who=REP_WHO[k];return `<div class="lrow${done?' done':''}"><span class="pf">${npcSVG(who)}</span><span class="lt"><b>${r.name}</b><small>For ${NPCS[who].name}</small></span>${done?'<span class="tag ok">Built</span>':`<button class="btn sm" data-rep="${k}">${r.cost} ${sparkle()}</button>`}</div>`}).join('')}`;
  return s};
 {const fs=folderSub;folderSub=function(k){if(k==='rewards')return ACH.map(a=>{const got=S.ach&&S.ach[a.id],ok=a.ok();if(!got&&!ok)return `<div class="lrow locked"><span class="fe2">🔒</span><span class="lt"><b>???</b><small>Keep walking</small></span></div>`;return `<div class="lrow${got?' done':''}"><span class="fe2">🏅</span><span class="lt"><b>${a.t}</b><small>${a.d}</small></span>${got?'<span class="tag ok">✓</span>':`<button class="btn sm green" data-ach="${a.id}">+${a.r}</button>`}</div>`}).join('');
- return fs(k).replace(/<p class="sub" style="text-align:center;margin-top:10px">\d+ more people to meet in Lumen Falls\.<\/p>/,'')}}
+ return fs(k).replace(/<p class="sub" style="text-align:center;margin-top:10px">\d+ more people to meet in town\.<\/p>/,'')}}
 invSettings=function(){const s=S.set,tog=(id,on)=>`<button class="tog${on?' on':''}" id="${id}"></button>`;const cast=['bokeh','grandma',...Object.keys(NPCS).filter(id=>id!=='bokeh'&&id!=='grandma')];const ev=s.elVoices||{};
  return `<div class="kick">You</div><div class="setRow"><span>Name</span><input class="txt" id="stName" value="${esc(S.name)}" style="font-size:17px;padding:8px;width:150px;border-width:2px;border-radius:14px"></div>
  <div class="kick">Sound</div><div class="setRow"><span>Music</span>${tog('tM',s.music)}</div><div class="setRow"><span>Sound effects</span>${tog('tS',s.sound)}</div><div class="setRow"><span>Voices</span>${tog('tV',s.voice)}</div>
  <div class="kick">Walking</div><div class="setRow"><span>Save walk moments for the end<br><small>Calls, photos and stories wait until you finish, so nothing interrupts you</small></span>${tog('tL',s.lateStops)}</div>
  <div class="row"><button class="btn ghost sm" id="stPerm">Permissions</button><button class="btn ghost sm" id="stReset" style="color:#a3443a">Start over</button></div>
  <div class="kick cheat">Prototype</div><div class="setRow"><span>Demo mode<br><small>Walks are simulated, no GPS</small></span>${tog('tD',s.demo)}</div>
- <div class="cheats"><button class="btn ghost sm" data-c="coins">+200 ✦</button><button class="btn ghost sm" data-c="en">Full energy</button><button class="btn ghost sm" data-c="min">+30 walk min</button><button class="btn ghost sm" data-c="quests">Finish stage tasks</button><button class="btn ghost sm" data-c="walk">Skip story walk</button><button class="btn ghost sm" data-c="next">Next stage</button></div>
+ <div class="cheats"><button class="btn ghost sm" data-c="coins">+200 ✦</button><button class="btn ghost sm" data-c="all">Open everything</button><button class="btn ghost sm" data-c="min">+30 walk min</button><button class="btn ghost sm" data-c="quests">Finish stage tasks</button><button class="btn ghost sm" data-c="walk">Skip story walk</button><button class="btn ghost sm" data-c="next">Next stage</button></div>
  <div class="kick cheat">Character voices · ElevenLabs</div><p class="sub" style="font-size:13px">Paste your ElevenLabs API key once. It stays only on this phone. Then paste a Voice ID for each character (from ElevenLabs → Voices → ⋯ → Copy voice ID). Empty = default voice.</p>
  <input class="txt vkey" id="elK" placeholder="ElevenLabs API key" value="${esc(s.elKey||'')}">
  ${cast.map(id=>`<div class="vRow"><span class="pf">${npcSVG(id)}</span><b>${NPCS[id].name}</b><input class="txt vid" data-v="${id}" placeholder="Voice ID" value="${esc(ev[id]||'')}"><button class="ib vT" data-t="${id}">▶</button></div>`).join('')}
@@ -3539,7 +3539,7 @@ bokehChat=function(){const g=guideGoal();const lines=[["What should I do now?",'
   const act=kind==='hint'&&g?(g.tgt&&g.tgt.k==='btn'?["Let's walk!",()=>openWalkCard()]:["Let's do it!",()=>{}]):null;
   modal(`<div class="panel talk convo"><div class="mh"><div class="pf" style="width:64px;height:64px">${npcSVG('bokeh')}</div><div style="flex:1"><h2>Bokeh</h2></div>${sayBtn('bokeh',t)}</div><p style="font-size:18px">${t}</p>${act?`<button class="btn green" id="bkDo">${act[0]}</button>`:''}<div class="replies"><button class="reply me" id="bkOk"><span class="meTag">${esc(S.name||'You')}</span>Thanks, Bokeh</button></div></div>`,true);speak('bokeh',t);
   $('#bkOk').onclick=()=>{stopSpeak();closeModal()};if(act)$('#bkDo').onclick=()=>{stopSpeak();closeModal();snd('ok');act[1]()}})};
-hintText=function(){if(S.end)return"Lumen Falls glows again! Take a walk, decorate the house, help people.";const g=guideGoal();if(g)return g.text+'.';return stageHint()||"Go for a walk. Every minute counts."};
+hintText=function(){if(S.end)return"The town glows again! Take a walk, decorate the house, help people.";const g=guideGoal();if(g)return g.text+'.';return stageHint()||"Go for a walk. Every minute counts."};
 
 // ---------- walk loading = one long story moment ----------
 const DOOR_LINES=["Shoes on. Bokeh is stretching.","Bokeh is checking the weather. With his nose.","Asking the pigeons for directions…","Bokeh is sniffing out your streets…","Counting the trees on the way…","Finding a route that's exactly right…","Bokeh stopped to look at a leaf. Again."];
@@ -3627,7 +3627,7 @@ const b64=id=>{const s=DATA[id],bs=atob(s),u=new Uint8Array(bs.length);for(let i
 async function unz(id){const u=b64(id);const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(st).arrayBuffer()}
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 // ---- shared toon look (Roni's language: flat colour, four light steps, warm light, violet shade)
-const U={uSat:{value:1},uTint:{value:new T.Color(1,1,1)},uFogC:{value:new T.Color('#e6dfe8')},uFogN:{value:60},uFogF:{value:260},uT:{value:0},uLit:{value:0},uDay:{value:1},uSun:{value:1}};
+const U={uSat:{value:1},uTint:{value:new T.Color(1,1,1)},uFogC:{value:new T.Color('#e6dfe8')},uFogN:{value:60},uFogF:{value:260},uT:{value:0},uLit:{value:0},uDay:{value:1},uSun:{value:1},uCut:{value:0},uCamP:{value:new T.Vector3()},uHero:{value:new T.Vector3()}};
 const NOISE=`
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -3636,7 +3636,7 @@ vec3 toon(float L){return L<.18?vec3(.257,.226,.555):L<.38?vec3(.687,.624,.791):
 function toonMat(o){const m=new T.MeshLambertMaterial({color:'#ffffff',side:o.side==null?T.DoubleSide:o.side,flatShading:!!o.flat,map:o.map||null,transparent:!!o.transparent});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uChar:{value:o.char||0},uSelf:{value:o.self||0}});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
-varying vec3 vWp;${o.vc?'attribute vec4 aC;varying vec4 vC;':''}${o.wind?'uniform float uT;':''}`)
+varying vec3 vWp;${o.cut?'varying float vCut;uniform float uCut;uniform vec3 uCamP,uHero;':''}${o.vc?'attribute vec4 aC;varying vec4 vC;':''}${o.wind?'uniform float uT;':''}`)
   .replace('#include <begin_vertex>',`#include <begin_vertex>
 ${o.wind?`{vec4 o4=instanceMatrix*vec4(0.,0.,0.,1.);float k=max(0.,transformed.y);transformed.x+=sin(uT*1.3+o4.x*.7+k*.6)*k*${o.wind};transformed.z+=cos(uT*1.1+o4.z*.6+k*.5)*k*${o.wind};}`:''}`)
   .replace('#include <project_vertex>',`#include <project_vertex>
@@ -3644,10 +3644,15 @@ ${o.wind?`{vec4 o4=instanceMatrix*vec4(0.,0.,0.,1.);float k=max(0.,transformed.y
 #ifdef USE_INSTANCING
 w4=instanceMatrix*w4;
 #endif
-vWp=(modelMatrix*w4).xyz;}${o.vc?'vC=aC;':''}`);
+vWp=(modelMatrix*w4).xyz;}${o.cut?`vCut=0.;
+#ifdef USE_INSTANCING
+if(uCut>.5){vec2 o2=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz,ab=uHero.xz-uCamP.xz;float tt=dot(o2-uCamP.xz,ab)/max(.01,dot(ab,ab)),pd=length(o2-uCamP.xz-ab*clamp(tt,0.,1.));vCut=smoothstep(3.1,2.3,pd)*1.05*step(tt,1.02);}
+#endif
+`:''}${o.vc?'vC=aC;':''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-uniform float uSat,uFogN,uFogF,uT,uLit,uDay,uChar,uSelf,uSun;uniform vec3 uTint,uFogC;varying vec3 vWp;${o.vc?'varying vec4 vC;':''}${NOISE}`)
+uniform float uSat,uFogN,uFogF,uT,uLit,uDay,uChar,uSelf,uSun;${o.cut?'varying float vCut;':''}uniform vec3 uTint,uFogC;varying vec3 vWp;${o.vc?'varying vec4 vC;':''}${NOISE}`)
   .replace('#include <map_fragment>',`#include <map_fragment>
+${o.cut?`{ivec2 cp=ivec2(mod(gl_FragCoord.xy,4.));int ci=cp.x+cp.y*4;float cb=ci==0?.03:ci==1?.53:ci==2?.16:ci==3?.66:ci==4?.78:ci==5?.28:ci==6?.91:ci==7?.41:ci==8?.22:ci==9?.72:ci==10?.09:ci==11?.59:ci==12?.97:ci==13?.47:ci==14?.84:.34;if(vCut>cb)discard;}`:''}
 vec3 base=diffuseColor.rgb;float kd=0.;${o.vc?`base=pow(vC.rgb,vec3(2.2));kd=floor(vC.a*255.+.5);
 if(kd>.5&&kd<1.5){float n=fb(vWp*.16);base=n<.36?vec3(.254,.323,.184):n<.45?vec3(.292,.347,.202):n<.54?vec3(.323,.366,.22):n<.64?vec3(.366,.402,.235):vec3(.423,.44,.254);}
 else if(kd>1.5&&kd<2.5){float n=fb(vWp*.09);base=n<.45?vec3(.178,.171,.323):n<.6?vec3(.212,.205,.352):vec3(.254,.246,.392);if(vWp.y+n*8.>36.)base=vec3(.791,.761,.839);}
@@ -3670,9 +3675,9 @@ vec3 outgoingLight2=col;
 diffuseColor.a=1.;
 #endif
 gl_FragColor=vec4(outgoingLight2,diffuseColor.a);`)};
- m.customProgramCacheKey=()=>JSON.stringify([o.flat,!!o.map,o.vc,o.wind,o.transparent]);return m}
+ m.customProgramCacheKey=()=>JSON.stringify([o.flat,!!o.map,o.vc,o.wind,o.transparent,o.cut]);return m}
 const MAT={};
-function mats(){MAT.st=toonMat({flat:1,vc:1});MAT.plant=toonMat({flat:1,vc:1,wind:'.012'});MAT.small=toonMat({flat:1,vc:1,wind:'.05'});MAT.inst=toonMat({flat:1,vc:1});MAT.water=toonMat({flat:1,vc:1,transparent:true})}
+function mats(){MAT.st=toonMat({flat:1,vc:1});MAT.plant=toonMat({flat:1,vc:1,wind:'.012',cut:1});MAT.small=toonMat({flat:1,vc:1,wind:'.05',cut:1});MAT.inst=toonMat({flat:1,vc:1,cut:1});MAT.water=toonMat({flat:1,vc:1,transparent:true})}
 // ---- unpack geometry
 function geoOf(B,off,c,bake){const nv=c.nv,g=new T.BufferGeometry();const src=new Uint8Array(B,off+c.v,nv*12);
  if(bake){const u=new Uint16Array(B,off+c.v,nv*6),p=new Float32Array(nv*3),col=new Uint8Array(nv*4);for(let i=0;i<nv;i++){for(let k=0;k<3;k++)p[i*3+k]=c.mn[k]+u[i*6+k]/65535*c.ex[k];for(let k=0;k<4;k++)col[i*4+k]=src[i*12+8+k]}
@@ -3716,7 +3721,7 @@ Object.assign(World,{
  flood(){const G=ISLE.grid,n=G.nz,ok=new Uint8Array(G.nx*n);const id=(x,z)=>Math.floor((x-G.x0)/G.c)*n+Math.floor((z-G.z0)/G.c);const q=[id(2.6,5.8)];ok[q[0]]=1;while(q.length){const c=q.pop();for(const e of[c+1,c-1,c+n,c-n])if(e>0&&e<ok.length&&!ok[e]&&!G.b[e]){ok[e]=1;q.push(e)}}
   ISLE.ok=ok;ISLE.isOk=(x,z)=>{const i=id(x,z);return i>0&&i<ok.length&&!!ok[i]&&G.free(x,z)};ISLE.reach=(x,z)=>{if(ISLE.isOk(x,z))return[x,z];for(let r=.3;r<16;r+=.3)for(let a=0;a<6.28;a+=.25){const p=x+Math.cos(a)*r,s=z+Math.sin(a)*r;if(ISLE.isOk(p,s))return[p,s]}return[x,z]}},
  init(){if(this.boot3)return;this.boot3=1;const cv=$('#wgl');$('#sWorld').insertAdjacentHTML('beforeend','<div id="wLoad3"><div class="l3c"></div><p>Rowing to the island…</p></div>');
-  let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:!TOUCH||devicePixelRatio<2,powerPreference:'high-performance'})}catch(e){$('#wNo').style.display='flex';return}
+  let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){$('#wNo').style.display='flex';return}
   this.R3=r;r.setPixelRatio(Math.min(TOUCH?1.6:2,devicePixelRatio||1));r.outputColorSpace=T.SRGBColorSpace;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.shadowMap.autoUpdate=false;mats();
   this.cam3=new T.PerspectiveCamera(50,1,.15,900);const s=this.sc=new T.Scene();const sun=this.sun=new T.DirectionalLight('#ffffff',Math.PI*1.18);this.sunD=new T.Vector3(-.67,.574,.47).normalize();s.add(sun,sun.target);sun.castShadow=true;const sm=sun.shadow;sm.mapSize.set(TOUCH?1536:3072,TOUCH?1536:3072);const c=sm.camera;c.left=c.bottom=-34;c.right=c.top=34;c.near=1;c.far=170;sm.bias=-.0006;sm.normalBias=.05;
   this.sky=new T.Mesh(new T.SphereGeometry(700,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{a:{value:new T.Color()},b:{value:new T.Color()},c:{value:new T.Color()},uT:U.uT,st:{value:0}},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 v;uniform vec3 a,b,c;uniform float uT,st;${NOISE}
@@ -3770,7 +3775,7 @@ void main(){vec3 d=normalize(v);float h=clamp(d.y*1.5,0.,1.);vec3 k=mix(c,b,smoo
   const tgt=ml>.12?Math.min(1,ml)*sp:0;P.spd+=(tgt-P.spd)*Math.min(1,dt*8);if(ml>.12){mx/=ml;mz/=ml;let da=Math.atan2(mx,mz)-P.a;da=Math.atan2(Math.sin(da),Math.cos(da));P.a+=da*Math.min(1,dt*10);const st=P.spd*dt;if(this.walkPush>0)this.walkPush=Math.max(0,this.walkPush-st);
    let ok=0;for(const r of[0,.5,-.5,1,-1,1.4,-1.4]){const c=Math.cos(r),s=Math.sin(r),ux=mx*c-mz*s,uz=mx*s+mz*c,k=st*Math.cos(r*.8);if(free(P.x+ux*(k+.18),P.z+uz*(k+.18))||free(P.x+ux*k,P.z+uz*k)){P.x+=ux*k;P.z+=uz*k;ok=1;break}}if(!ok){this.walkPush=0;P.spd*=.6}}
   P.y+=(y(P.x,P.z)-P.y)*Math.min(1,dt*14)},
- frame(t){if(!this.on)return;this.raf=requestAnimationFrame(x=>this.frame(x));const rd=Math.min(.05,Math.max(.001,(t-this.last)/1000));this._dt=(this._dt||rd)+(rd-(this._dt||rd))*.25;this.tickAll(this._dt,t);this._fn=(this._fn||0)+1;this._fs=(this._fs||0)+rd;if(this._fn>=45){const av=this._fs/this._fn;this._fn=this._fs=0;const pr=this.R3.getPixelRatio();if(av>.026&&pr>.8){this.R3.setPixelRatio(Math.max(.8,pr*.82));this.resize()}}},
+ frame(t){if(!this.on)return;this.raf=requestAnimationFrame(x=>this.frame(x));const rd=Math.min(.05,Math.max(.001,(t-this.last)/1000));this._dt=(this._dt||rd)+(rd-(this._dt||rd))*.25;this.tickAll(this._dt,t);this._fn=(this._fn||0)+1;this._fs=(this._fs||0)+rd;if(this._fn>=45){const av=this._fs/this._fn;this._fn=this._fs=0;const pr=this.R3.getPixelRatio();if(av>.03&&pr>1.1){this.R3.setPixelRatio(Math.max(1.1,pr*.85));this.resize()}}},
  tickAll(dt,t){this.last=t;this.t+=dt;U.uT.value=this.t;if(!this.isle){if(this.sc&&ISLE.ready)0;return}
   const P=this.p,c3=this.cam3,k=this.keys;if(k.q)this.yaw+=dt*1.6;if(k.e)this.yaw-=dt*1.6;this.blobs.forEach(b=>b.visible=false);for(const n in Chars.src)Chars.src[n].root.visible=false;
   if(this.room){this.roomTick(dt);Guide.tick(this,dt);return}
@@ -3786,7 +3791,7 @@ void main(){vec3 d=normalize(v);float h=clamp(d.y*1.5,0.,1.);vec3 k=mix(c,b,smoo
   this.heroAnim(P.spd);this.pose(this.hero,P.x,P.y,P.z,P.a,dt);this.blob(0,P.x,P.y,P.z);let near=null,nd=2.6,bi=2;
   this.npcs.forEach(n=>{const d=Math.hypot(P.x-n.x,P.z-n.z),m=Chars.src[CH3[n.id]];if(d<7&&!n.walk){let da=Math.atan2(P.x-n.x,P.z-n.z)-n.a;da=Math.atan2(Math.sin(da),Math.cos(da));n.a+=da*Math.min(1,dt*3)}
    if(m&&d<60){this.npcAnim(m,n.id,n.walk,d);this.pose(m,n.x,n.y,n.z,n.a,dt);this.blob(bi++,n.x,n.y,n.z,n.m.s)}if(d<nd){nd=d;near={type:'npc',n}}});
-  AMB.forEach(q=>{const m=Chars.src[CH3[q.id]];if(!m)return;let x,z,a,w=0;if(q.follow){const f=this.npcs.find(n=>n.id===q.follow);if(!f)return;x=f.x+Math.cos(f.a)*q.dx+Math.sin(f.a)*q.dz;z=f.z-Math.sin(f.a)*q.dx+Math.cos(f.a)*q.dz;a=f.a;w=f.walk}else{[x,z]=q.p=q.p||ISLE.reach(...q.at);a=q.a}if(Math.hypot(P.x-x,P.z-z)>60)return;if(q.id==='biscuit')Chars.play(m,Math.sin(this.t*.3)>.4?'Wag':'Sit_Idle',.4);else this.npcAnim(m,q.id,w,9);const y=th(x,z);this.pose(m,x,y,z,a,dt);this.blob(bi++,x,y,z,.8)});
+  AMB.forEach(q=>{const m=Chars.src[CH3[q.id]];if(!m||q.hide)return;let x,z,a,w=0;if(q.follow){const f=this.npcs.find(n=>n.id===q.follow);if(!f)return;x=f.x+Math.cos(f.a)*q.dx+Math.sin(f.a)*q.dz;z=f.z-Math.sin(f.a)*q.dx+Math.cos(f.a)*q.dz;a=f.a;w=f.walk}else{[x,z]=q.p=q.p||ISLE.reach(...q.at);a=q.a}if(Math.hypot(P.x-x,P.z-z)>60)return;if(q.id==='biscuit')Chars.play(m,Math.sin(this.t*.3)>.4?'Wag':'Sit_Idle',.4);else this.npcAnim(m,q.id,w,9);const y=th(x,z);this.pose(m,x,y,z,a,dt);this.blob(bi++,x,y,z,.8)});
   BLD.forEach(b=>{const[dx,dz]=doorPos(b),d=Math.hypot(P.x-dx,P.z-dz);if(this.shopOpen(b)&&d<2.1&&d<nd){nd=d;near={type:'bld',b}}});
   for(const q in AREAS)if(!areaOpen(q)){const[x,z]=AREAS[q].at,d=Math.hypot(P.x-x,P.z-z);if(d<4.4&&d<nd+2){nd=d;near={type:'gate',d:q}}}
   for(const q in PARTNAME){const g=ISLE.parts[PARTNAME[q]];if(g)g.visible=!areaOpen(q)}
@@ -4231,7 +4236,6 @@ const AR={on:false,pos:null,q:null,
 Cam.open=function(mode,st){return AR.open(mode,st)};Cam.close=function(){AR.close()};
 {const f=Walk.camButton;Walk.camButton=function(){const p=this.pending;if(p&&p.t==='find'&&S.film<=0)S.film=1;return f.call(this)}}
 // more looking on every walk: at least two finds
-{const f=Walk.start;Walk.start=async function(def){const n=def.stations.filter(s=>s.t==='find'||s.t==='task').length;if(n<2){def=Object.assign({},def,{stations:def.stations.slice()});const ks=['round','plant','round','seat'];for(let i=n;i<2;i++){const k=ks[(S.wi+i+S.ch)%4],at=Math.min(def.stations.length,1+i*2);def.stations.splice(at,0,{t:'task',task:k,line:{round:"There are round things all around you. Find me three.",plant:"Something green is watching you. Find me two plants.",seat:"I need a place to sit. Find me one."}[k]})}}return f.call(this,def)}}
 {const f=Walk.trigger;Walk.trigger=function(s){const r=f.call(this,s);if(s.t==='find'||s.t==='task'){let b=$('#wLook');if(!b){$('#sWalk').insertAdjacentHTML('beforeend','<button id="wLook">Look around with the camera</button>');b=$('#wLook');b.onclick=()=>{snd('tap');Walk.camButton()}}b.classList.add('on')}return r};const n=Walk.next;Walk.next=function(){const b=$('#wLook');if(b)b.classList.remove('on');return n.call(this)}}
 
 // ===================== doors: you walk in, you walk out. Up is always into the house, down is always out of it =====================
@@ -4386,5 +4390,7 @@ function musicPanel(back){const m=Mine.mode(),O=[['game','The game\'s music'],['
 
 window.addEventListener('DOMContentLoaded',boot);
 </script>
+<script src="script.js"></script>
+<script src="v11.js"></script>
 </body>
 </html>
