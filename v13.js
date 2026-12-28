@@ -227,3 +227,7 @@ ${T} .reply:before{display:none!important}`;document.head.appendChild(c);
 
 // ===== 18. Start over really starts over: leaving the page used to save the old game back (Ribi, 28.12) =====
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#rY')))return;window.NOSAVE=1;save=()=>{};try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_album')}catch(x){}},true);
+
+// ===== 19. the version number, at the bottom of Settings, so everybody knows which file is live =====
+const GAME_VERSION='15';
+{const f=Bag.settings;Bag.settings=function(){return f.call(this)+`<p style="margin:26px 0 0;font:600 15px var(--fh);color:#b9b0dc">Version ${GAME_VERSION}</p>`}}
