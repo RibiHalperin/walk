@@ -158,3 +158,69 @@ function mapPin13(){const g=new T.Group(),disc=(r,c,y)=>{const m=new T.Mesh(new 
 
 // ===== 14. nobody appears on top of her: if somebody new stands where she is, she takes a step aside (Roni, 28.12) =====
 {const f=World.placeNPCs;World.placeNPCs=function(){const r=f.apply(this,arguments);if(this.isle&&!this.room&&!this.dr&&!this.film&&this.p)for(let k=0;k<4;k++){const P=this.p,n=(this.npcs||[]).find(n=>Math.hypot(n.x-P.x,n.z-P.z)<1);if(!n)break;const a=Math.atan2(P.x-n.x,P.z-n.z)+(k?k*1.7:0),q=ISLE.reach(n.x+Math.sin(a)*1.5,n.z+Math.cos(a)*1.5);P.x=q[0];P.z=q[1];P.y=th(...q);this.cam=this.lk=null}return r}}
+
+// ===== 15. the talk screen: words are words, answers are buttons (Ribi, 28.12, approved from a picture) =====
+// No box around the words. A dark soft layer rises from the bottom and always ends just above the name, however long the text is.
+// An answer is a see-through light button. It turns full cream while it is pressed.
+{const T='#modal#modal#modal .panel.talk',c=document.createElement('style');c.textContent=`
+#modal#modal#modal:has(.panel.talk){background:none!important}
+${T}{overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important;position:relative;z-index:1;padding:0 6px!important}
+${T}::before,${T}::after{content:""!important;display:block!important;position:absolute!important;left:-40px!important;right:-40px!important;top:-44px!important;bottom:-60px!important;width:auto!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;transform:none!important;pointer-events:none;z-index:-1!important}
+${T}::before{background:none!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(transparent,#000 64px);mask-image:linear-gradient(transparent,#000 64px)}
+.noblur ${T}::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+${T}::after{background:linear-gradient(rgba(16,13,24,0),rgba(16,13,24,.62) 60px,rgba(16,13,24,.8) 55%,rgba(16,13,24,.92))!important}
+${T} .mh{padding-left:14px!important;border:0!important}
+${T}>p{background:none!important;border:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:52px 14px 0!important;font-size:21px!important;line-height:1.36!important;font-weight:500!important;max-height:44vh;overflow:auto}
+${T} .say-b{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+${T} .replies{margin-top:22px!important;gap:10px!important;padding-bottom:10px}
+${T} .reply,#modal#modal#modal .panel.call .reply{display:flex!important;align-items:center;justify-content:center;text-align:center!important;background:rgba(253,247,236,.2)!important;color:#fdf7ec!important;border:0!important;border-radius:27px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;min-height:54px!important;padding:8px 22px 5px!important;margin:0!important;font-size:19px!important;line-height:1.2!important;font-weight:700!important;transition:background .12s,color .12s}
+${T} .reply:active,${T} .reply.dn,#modal#modal#modal .panel.call .reply:active,#modal#modal#modal .panel.call .reply.dn{background:#fdf7ec!important;color:#2a2637!important;text-shadow:none!important}
+${T} .reply:before{display:none!important}`;document.head.appendChild(c);
+ // iPhones only show :active on a button if the page listens to touches; and the full colour stays a moment after a quick tap
+ const on=e=>{const b=e.target.closest&&e.target.closest('#modal .reply');if(b)b.classList.add('dn')},off=()=>setTimeout(()=>$$('#modal .reply.dn').forEach(b=>b.classList.remove('dn')),140);
+ document.addEventListener('pointerdown',on,{passive:true});['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,off,{passive:true}));document.addEventListener('touchstart',()=>{},{passive:true})}
+
+// ===== 16. the map: never stuck on "couldn't draw the map" (Ribi, 28.12, from her phone) =====
+// A broken answer from a map server is cleaned or skipped. If the streets fail, the walk still gets a loop on real roads.
+// The player only reads one short line. The technical reason is kept in WMap.why (Bag > Settings > the testing part).
+{const why=(w,e)=>{WMap.why=(new Date().toLocaleTimeString()+' '+w+': '+String(e&&e.stack||e).slice(0,420));try{localStorage.setItem('mapWhy',WMap.why)}catch(x){}console.warn('map16',w,e)};try{WMap.why=localStorage.getItem('mapWhy')||''}catch(e){}
+ const num=v=>typeof v==='number'&&isFinite(v);
+ const fo=WMap.fetchOSM;WMap.fetchOSM=async function(...a){const js=await fo.apply(this,a);const E=(js&&Array.isArray(js.elements)?js.elements:[]).filter(e=>e&&(e.type==='node'?num(e.lat)&&num(e.lon):e.type==='way'&&Array.isArray(e.nodes)&&e.nodes.length>1));if(!E.length)throw new Error('empty');return{elements:E}};
+ const mr=WMap.makeRoute;WMap.makeRoute=function(...a){try{const r=mr.apply(this,a);return r&&r.pts&&r.pts.length>2&&r.len>60&&isFinite(r.len)?r:null}catch(e){why('route',e);return null}};
+ const pr=WMap.prepare;let fails=0;
+ WMap.prepare=async function(goal,opt){const t0=Date.now();let d=null;goal=num(goal)&&goal>0?goal:480;
+  try{d=await pr.call(this,goal,opt||{})}catch(e){this.err='Map error: '+e;why('prepare',e)}
+  if(!d&&/^Map error/.test(this.err||'')){why('prepare',this.err);
+   // second way: only a loop from the router, without the houses
+   try{const c=(opt&&opt.coords)||await this.getPos(9000);if(c){const lat=c.latitude,lon=c.longitude,k=Math.cos(lat*Math.PI/180)*111320,R=await this.fetchLoop(lat,lon,goal);this.data={lat0:lat,lon0:lon,k,roads:[{pts:R.pts,w:6}],bld:[],green:[],water:[],pois:[],P:(la,lo)=>[(lo-lon)*k,-(la-lat)*110540],tilesStrong:true};this.route=R;this.tiles={};this.err='';d=this.data}}catch(e){why('loop',e)}}
+  if(d){fails=0;return d}
+  if(this.err&&!/^Map error/.test(this.err))why('answer',this.err);
+  // a second try that fails at once looks like a broken button, so it takes at least a moment
+  if(fails++)await new Promise(r=>setTimeout(r,Math.max(0,1500-(Date.now()-t0))));
+  return null};
+ const c=document.createElement('style');c.textContent=`#doorUI{width:100%}#doorUI #wLoadTxt b{display:block;font:700 21px/1.3 var(--fh);color:#fdf7ec}#doorUI #wLoadTxt small{display:block;font:500 16px/1.35 var(--fh);color:#fdf7ec;opacity:.85;margin-top:4px;text-wrap:balance}
+#doorOv:has(#mTry) #doorT{display:none}#doorUI.again #wLoadTxt{display:block!important;font:600 17px var(--fh);color:#fdf7ec}#doorUI.again #wLoadTxt:not(:has(b)) small{display:none}#mExtra{display:none!important}
+#doorUI #wLoadBtns{flex-direction:column!important;align-items:stretch;width:100%!important;max-width:320px!important;gap:10px!important;margin:14px auto 0}#doorUI:has(#mTry) #wLoadBtns{animation:none!important;opacity:1!important}
+#doorUI #wLoadBtns .btn{width:100%!important;box-sizing:border-box;min-height:54px!important;margin:0!important;padding:8px 18px 5px!important;border:0!important;border-radius:27px!important;box-shadow:none!important;background:rgba(253,247,236,.2)!important;color:#fdf7ec!important;font:700 19px/1.2 var(--fh)!important;white-space:normal;transition:background .12s,color .12s}
+#doorUI #wLoadBtns .btn:active{background:#fdf7ec!important;color:#2a2637!important}`;document.head.appendChild(c);
+ const tx=$('#wLoadTxt'),bt=$('#wLoadBtns');
+ if(tx)new MutationObserver(()=>{const b=tx.querySelector('b');if(!b||!/draw the map/.test(b.textContent))return;const e=WMap.err||'';
+  const [a,s]=/blocked\. Allow/.test(e)?['Location is off','Allow it in the browser to walk on your own streets.']:/your location/.test(e)?["Couldn't find where you are",'Turn on location, or step outside.']:["Couldn't load your map",''];
+  tx.innerHTML=`<b>${a}</b>${s?`<small>${s}</small>`:''}`;const u=$('#doorUI');if(u)u.classList.add('again')}).observe(tx,{childList:true});
+ if(bt)new MutationObserver(()=>{const n=$('#mNo');if(n&&n.textContent!=='Walk without the map')n.textContent='Walk without the map'}).observe(bt,{childList:true});
+ {const f=doorOpen;doorOpen=function(){const r=f.apply(this,arguments);const u=$('#doorUI');if(u)u.classList.remove('again');fails=0;return r}}
+ {const f=Bag.settings;Bag.settings=function(){return f.call(this).replace('</details>',`${WMap.why?`<div class="kick">Last map problem</div><p style="font:500 12px/1.4 monospace;word-break:break-word;opacity:.8;user-select:text;-webkit-user-select:text">${esc(WMap.why)}</p>`:''}</details>`)}}}
+
+// ===== 17. a message can be flicked away, like a notification (Ribi, 28.12) =====
+{const c=document.createElement('style');c.textContent=`#wBub.on,#bub.on,#toast.on{pointer-events:auto!important;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.flk{transition:translate .22s ease-out,opacity .22s ease-out!important}`;document.head.appendChild(c);
+ const flick=(el,close)=>{if(!el)return;let p=null;const put=(x,y,o)=>{el.style.translate=x||y?`${x}px ${y}px`:'';el.style.opacity=o==null?'':o};
+  el.addEventListener('pointerdown',e=>{p={x:e.clientX,y:e.clientY,t:performance.now(),dx:0,dy:0};el.classList.remove('flk');try{el.setPointerCapture(e.pointerId)}catch(x){}});
+  el.addEventListener('pointermove',e=>{if(!p)return;p.dx=e.clientX-p.x;p.dy=Math.min(0,e.clientY-p.y);if(Math.abs(p.dx)>Math.abs(p.dy))p.dy=0;else p.dx=0;const d=Math.abs(p.dx)+Math.abs(p.dy);if(d>6)put(p.dx,p.dy,Math.max(.15,1-d/260))});
+  const up=e=>{if(!p)return;const q=p;p=null;const d=Math.abs(q.dx)+Math.abs(q.dy),v=d/Math.max(1,performance.now()-q.t);if(d<6){put(0,0);return}el.classList.add('flk');el._flk=performance.now();
+   if(e.type==='pointerup'&&(d>80||(d>24&&v>.45))){put(Math.sign(q.dx)*440,q.dx?0:-220,0);setTimeout(()=>{close();setTimeout(()=>{el.classList.remove('flk');put(0,0)},260)},200)}else{put(0,0,1);setTimeout(()=>{el.classList.remove('flk');put(0,0)},240)}};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  // letting go after a drag is not a tap
+  el.addEventListener('click',e=>{if(performance.now()-(el._flk||-9e9)<350){e.stopImmediatePropagation();e.preventDefault()}},true)};
+ flick($('#wBub'),()=>{const b=$('#wBub');clearTimeout(b._t);b.classList.remove('on');stopSpeak()});
+ flick($('#bub'),()=>{clearInterval(Walk._ty);clearTimeout(Walk._bt);$('#bub').classList.remove('on');stopSpeak()});
+ flick($('#toast'),()=>{const b=$('#toast');clearTimeout(b._t);b.classList.remove('on')})}
