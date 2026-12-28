@@ -31,7 +31,7 @@ const Pace={v:0,run:0,dt:.016,
 // ===== 3. saving does not stop the picture any more: the photos are kept apart, and the rest is written when there is a free moment =====
 {const AK=KEY+'_album';try{const a=JSON.parse(localStorage.getItem(AK)||'null');if(a&&a.length&&!(S.album||[]).length)S.album=a}catch(e){}
  let sig=null,wait=0;const asig=()=>(S.album||[]).length+':'+((S.album||[])[0]||{}).d;
- const write=()=>{wait=0;try{const al=S.album;S.album=[];let j;try{j=JSON.stringify(S)}finally{S.album=al}localStorage.setItem(KEY,j);const q=asig();if(q!==sig){localStorage.setItem(AK,JSON.stringify(al||[]));sig=q}}catch(e){if(S.album.length>3){S.album.splice(-4);sig=null;setTimeout(save,50)}}};
+ const write=()=>{wait=0;if(window.NOSAVE)return;try{const al=S.album;S.album=[];let j;try{j=JSON.stringify(S)}finally{S.album=al}localStorage.setItem(KEY,j);const q=asig();if(q!==sig){localStorage.setItem(AK,JSON.stringify(al||[]));sig=q}}catch(e){if(S.album.length>3){S.album.splice(-4);sig=null;setTimeout(save,50)}}};
  const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:1500}):f=>setTimeout(f,300);
  save=function(){if(wait)return;wait=1;idle(write)};addEventListener('pagehide',write);document.addEventListener('visibilitychange',()=>{if(document.hidden)write()})}
 
@@ -224,3 +224,6 @@ ${T} .reply:before{display:none!important}`;document.head.appendChild(c);
  flick($('#wBub'),()=>{const b=$('#wBub');clearTimeout(b._t);b.classList.remove('on');stopSpeak()});
  flick($('#bub'),()=>{clearInterval(Walk._ty);clearTimeout(Walk._bt);$('#bub').classList.remove('on');stopSpeak()});
  flick($('#toast'),()=>{const b=$('#toast');clearTimeout(b._t);b.classList.remove('on')})}
+
+// ===== 18. Start over really starts over: leaving the page used to save the old game back (Ribi, 28.12) =====
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#rY')))return;window.NOSAVE=1;save=()=>{};try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_album')}catch(x){}},true);
