@@ -229,5 +229,41 @@ ${T} .reply:before{display:none!important}`;document.head.appendChild(c);
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#rY')))return;window.NOSAVE=1;save=()=>{};try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_album')}catch(x){}},true);
 
 // ===== 19. the version number, at the bottom of Settings, so everybody knows which file is live =====
-const GAME_VERSION='15';
+const GAME_VERSION='17';
 {const f=Bag.settings;Bag.settings=function(){return f.call(this)+`<p style="margin:26px 0 0;font:600 15px var(--fh);color:#b9b0dc">Version ${GAME_VERSION}</p>`}}
+
+// ===== 20. the sky on a walk (Ribi, 29.12, black sky on her phone) =====
+// Inside a house the town's sky is switched off. The walk copied it at that moment, switched off, and it stayed black for every walk after that.
+[Trail,Dio].forEach(o=>{const f=o.tick;o.tick=function(){if(this.sky)this.sky.visible=true;const i=this.init;if(!this.ready)this.init=function(){const r=i.apply(this,arguments);if(this.sky)this.sky.visible=true;return r};try{return f.apply(this,arguments)}finally{if(this.init!==i)this.init=i}}});
+
+// ===== 21. the opening film (Kai, version 1) with Grandma's letter over it. FOR NOW: Riki and Ribi did not approve it yet (Ribi, 29.12) =====
+// Start > opening.mp4, and on it the words of OPENING and her voice > the house. Without the file, or if it does not start in 8 seconds, the old opening with pictures comes instead.
+// To take it out: delete this part, and opening.mp4.
+{const HOLD=32.6; // the film waits here, at the house, before it goes dark, until the letter is finished
+ const c=document.createElement('style');c.textContent=`#film21{position:absolute;inset:0;z-index:90;background:#1c1930;overflow:hidden;opacity:1;transition:opacity .5s}#film21.off{opacity:0;pointer-events:none}#film21 video{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s}#film21.on video{opacity:1}#film21 .opCap{transition:opacity .4s;pointer-events:none}#film21 .opCap:empty{opacity:0}`;document.head.appendChild(c);
+ let v=null,seen=0;const get=()=>{if(!v){v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.disablePictureInPicture=true;v.src='opening.mp4'}return v};
+ const voice=()=>{try{if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))return true}catch(e){}return !!(curAudio&&!curAudio.paused&&!curAudio.ended)};
+ const f=go;go=function(id,...a){
+  if(id==='sIntro'&&!seen)get();
+  if(id!=='sOpening'||seen)return f(id,...a);
+  seen=1;const m=get(),o=document.createElement('div');o.id='film21';o.innerHTML='<button class="opSkip">Skip ›</button><div class="opCap"></div>';o.prepend(m);($('#'+curScr)||document.body).parentNode.appendChild(o);
+  try{Music.stop(1)}catch(e){}
+  const cap=o.querySelector('.opCap');let end=0,t=0,iv=0,i=-1,t0=0,quiet=0,read=0;
+  const close=()=>{end=1;clearTimeout(t);clearInterval(iv);document.removeEventListener('visibilitychange',vis);o.classList.add('off');setTimeout(()=>{m.pause();m.removeAttribute('src');m.load();o.remove();v=null},550)};
+  const home=()=>{if(end)return;close();stopSpeak();S.onb=1;S.room='home';S.rumour[0]=1;S.av=avDefault();save();f('sWorld')};
+  const old=()=>{if(end)return;close();stopSpeak();f(id,...a)};
+  const say=()=>{t0=quiet=performance.now();speak('grandma',OPENING[i].t.replace(/\n/g,' '))};
+  const line=()=>{i++;
+   // the film slows down a little to her pace, so it reaches the house together with the end of the letter
+   if(i>0&&i<OPENING.length&&!m.paused){const ms=clamp((performance.now()-t0)/OPENING[i-1].t.length,55,130),need=OPENING.slice(i).reduce((q,x)=>q+Math.max(4800,x.t.length*ms),0)/1000;m.playbackRate=clamp((HOLD-m.currentTime)/need,.72,1)}
+   if(i>=OPENING.length){read=1;m.playbackRate=1;cap.innerHTML='';stopSpeak();if(m.ended)home();else if(m.paused&&!document.hidden)m.play().catch(home);return}
+   cap.innerHTML=`<p>${esc(OPENING[i].t).replace(/\n/g,'<br>')}</p><div class="opDots">${OPENING.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;say()};
+  // a line stays until she has really finished saying it, and at least long enough to read it
+  const tick=()=>{if(end||document.hidden)return;if(!read&&m.currentTime>=HOLD&&!m.paused)m.pause();if(i<0){if(m.currentTime>.9)line();return}if(read)return;
+   const n=performance.now(),L=OPENING[i].t.length;if(voice())quiet=n;if(n-t0>L*120+4000||n-t0>Math.max(4800,L*62)&&n-quiet>500)line()};
+  const vis=()=>{if(end)return;if(document.hidden){m.pause();stopSpeak()}else{if(read||m.currentTime<HOLD)m.play().catch(()=>{});if(i>=0&&!read)say()}};
+  t=setTimeout(old,8000);document.addEventListener('visibilitychange',vis);
+  m.addEventListener('playing',()=>{clearTimeout(t);if(!o.classList.contains('on')){o.classList.add('on');iv=setInterval(tick,100)}});m.addEventListener('ended',()=>{if(read)home()});m.addEventListener('error',old);
+  o.querySelector('.opSkip').onclick=e=>{e.stopPropagation();home()};o.onclick=()=>{if(i>=0&&!read)line()};
+  if(m.error)return old();m.muted=!S.set.sound;m.volume=S.set.voice?.4:1;m.play().catch(()=>{if(end)return;m.muted=true;m.play().catch(old)})};
+ if(!S.onb)get()}
