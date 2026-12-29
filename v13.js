@@ -239,7 +239,7 @@ const GAME_VERSION='17';
 // ===== 21. the opening film (Kai, version 1) with Grandma's letter over it. FOR NOW: Riki and Ribi did not approve it yet (Ribi, 29.12) =====
 // Start > opening.mp4, and on it the words of OPENING and her voice > the house. Without the file, or if it does not start in 8 seconds, the old opening with pictures comes instead.
 // To take it out: delete this part, and opening.mp4.
-{const HOLD=32.6; // the film waits here, at the house, before it goes dark, until the letter is finished
+{const HOLD=35.4; // the film waits here, at the house, before it goes dark, until the letter is finished
  const c=document.createElement('style');c.textContent=`#film21{position:absolute;inset:0;z-index:90;background:#1c1930;overflow:hidden;opacity:1;transition:opacity .5s}#film21.off{opacity:0;pointer-events:none}#film21 video{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s}#film21.on video{opacity:1}#film21 .opCap{transition:opacity .4s;pointer-events:none}#film21 .opCap:empty{opacity:0}`;document.head.appendChild(c);
  let v=null,seen=0;const get=()=>{if(!v){v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.disablePictureInPicture=true;v.src='opening.mp4'}return v};
  const voice=()=>{try{if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))return true}catch(e){}return !!(curAudio&&!curAudio.paused&&!curAudio.ended)};
