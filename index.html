@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cool Running">
 <meta name="theme-color" content="#86c167">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>A Very Cool Running Game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2907,7 +2910,6 @@ function boot(){if(S.set.voiceFiles&&!S.set.vEngine)S.set.vEngine='files';
  $('#wBub').onclick=()=>$('#wBub').classList.remove('on');
  $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!Walk.on){stopSpeak();closeModal()}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Walk.on)Walk.wake()});
- try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,180);g.addColorStop(0,'#9fd27a');g.addColorStop(1,'#4f914a');x.fillStyle=g;x.fillRect(0,0,180,180);x.fillStyle='#3d3a40';x.beginPath();x.arc(90,90,52,0,7);x.fill();x.strokeStyle='#f2bf4f';x.lineWidth=11;x.stroke();x.fillStyle='#4f7fb0';x.beginPath();x.arc(90,90,32,0,7);x.fill();x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(78,78,9,0,7);x.fill();const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL();document.head.append(l)}catch(e){}
  Scene.init();
  $('#zOut').onclick=()=>{snd('tap');Walk.setView(Math.min(2,(Walk.view||0)+1))};$('#zIn').onclick=()=>{snd('tap');Walk.setView(Math.max(0,(Walk.view||0)-1))};
  $('#wBackW').innerHTML=ic('back');$('#wBackW').onclick=()=>{snd('tap');goBack()};
